@@ -1,0 +1,9 @@
+<resources>
+    <color name="c_primary">#A8C8FF</color>
+    <color name="c_on_primary">#00315E</color>
+    <color name="c_surface">#1B1B1F</color>
+    <color name="c_container">#2B3342</color>
+    <color name="c_text">#E3E2E6</color>
+    <color name="c_dim">#8E9099</color>
+    <color name="c_outside">#5E5F66</color>
+</resources>
