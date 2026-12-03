@@ -24,7 +24,7 @@ class CalendarView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? 
     private val inMonth = BooleanArray(42)
     private var rows = 5
 
-    private val pad = 12f * resources.displayMetrics.density
+    private val pad = 28f * resources.displayMetrics.density
     private val cPrimary = ctx.getColor(R.color.c_primary)
     private val cOnPrimary = ctx.getColor(R.color.c_on_primary)
     private val cText = ctx.getColor(R.color.c_text)

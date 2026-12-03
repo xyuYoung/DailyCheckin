@@ -50,8 +50,8 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="24dp"
-                android:layout_marginEnd="24dp"
+                android:layout_marginStart="32dp"
+                android:layout_marginEnd="32dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
@@ -68,7 +68,10 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
+                    android:background="?android:attr/selectableItemBackground"
                     android:gravity="center"
+                    android:paddingTop="10dp"
+                    android:paddingBottom="10dp"
                     android:textColor="@color/c_text"
                     android:textSize="22sp"
                     android:textStyle="bold" />
@@ -95,12 +98,12 @@
                 android:layout_marginTop="16dp"
                 android:background="@drawable/bg_pill"
                 android:gravity="center"
-                android:minWidth="260dp"
+                android:minWidth="240dp"
                 android:orientation="horizontal"
                 android:paddingStart="28dp"
-                android:paddingTop="16dp"
+                android:paddingTop="12dp"
                 android:paddingEnd="28dp"
-                android:paddingBottom="16dp">
+                android:paddingBottom="12dp">
 
                 <LinearLayout
                     android:layout_width="0dp"
@@ -114,7 +117,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:textColor="@color/c_text"
-                        android:textSize="30sp"
+                        android:textSize="24sp"
                         android:textStyle="bold" />
 
                     <TextView
@@ -122,12 +125,12 @@
                         android:layout_height="wrap_content"
                         android:text="累计次数"
                         android:textColor="@color/c_dim"
-                        android:textSize="14sp" />
+                        android:textSize="12sp" />
                 </LinearLayout>
 
                 <View
                     android:layout_width="1.5dp"
-                    android:layout_height="32dp"
+                    android:layout_height="26dp"
                     android:background="@color/c_dim" />
 
                 <LinearLayout
@@ -142,7 +145,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:textColor="@color/c_text"
-                        android:textSize="30sp"
+                        android:textSize="24sp"
                         android:textStyle="bold" />
 
                     <TextView
@@ -150,7 +153,7 @@
                         android:layout_height="wrap_content"
                         android:text="本月次数"
                         android:textColor="@color/c_dim"
-                        android:textSize="14sp" />
+                        android:textSize="12sp" />
                 </LinearLayout>
             </LinearLayout>
 
