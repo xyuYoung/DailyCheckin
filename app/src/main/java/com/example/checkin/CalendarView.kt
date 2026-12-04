@@ -32,6 +32,10 @@ class CalendarView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? 
     private val cOutside = ctx.getColor(R.color.c_outside)
 
     private val circle = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = cPrimary }
+    private val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        color = cPrimary
+    }
     private val txt = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
     private val weekNames = arrayOf("Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat")
 
@@ -99,6 +103,12 @@ class CalendarView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? 
 
         // 日期
         val r = cell * 0.46f
+        val now = Calendar.getInstance()
+        val todayKey = String.format(
+            Locale.US, "%04d-%02d-%02d",
+            now.get(Calendar.YEAR), now.get(Calendar.MONTH) + 1, now.get(Calendar.DAY_OF_MONTH)
+        )
+        ring.strokeWidth = cell * 0.045f
         for (i in 0 until rows * 7) {
             val col = i % 7
             val row = i / 7
@@ -119,6 +129,10 @@ class CalendarView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? 
                     canvas.drawText(num, cx, baseline(cy, txt), txt)
                 }
             } else {
+                if (keys[i] == todayKey) {
+                    // 今天:空心圆环提示
+                    canvas.drawCircle(cx, cy, r - ring.strokeWidth / 2f, ring)
+                }
                 txt.color = if (inMonth[i]) cText else cOutside
                 txt.typeface = Typeface.DEFAULT
                 txt.textSize = cell * 0.34f
