@@ -147,7 +147,11 @@ class MainActivity : Activity() {
         refresh()
         if (Store.autoBackup && WebDav.configured()) {
             WebDav.upload { err ->
-                if (err != null) Toast.makeText(this, "自动备份失败:$err", Toast.LENGTH_SHORT).show()
+                Toast.makeText(
+                    this,
+                    if (err == null) "已同步WebDav" else "自动备份失败:$err",
+                    Toast.LENGTH_SHORT
+                ).show()
             }
         }
     }

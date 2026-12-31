@@ -1,4 +1,4 @@
-# 日常记录(DailyCheckin)
+# RecordYou
 
 原生 Android(Kotlin,无第三方依赖),release 包预计 < 1MB。
 
@@ -6,7 +6,7 @@
 - 点击日期 = 打卡;再次点击 = 当天第 2 次(数字下显示 x2,继续点击为 x3…)
 - 长按日期 = 清除当天打卡
 - 右上角云朵 = WebDAV 设置(地址/账号/密码、自动备份开关、立即备份、从云端恢复)
-- 云端只保存一个文件 checkin_backup.json,每次覆盖
+- 每次备份上传完整的新文件:前缀_年_月_日_时分.json(如 Phone_2027_01_01_1540.json),不自动删除旧备份;文件内日期按时间升序排列
 - Android 12+ 界面与图标使用系统莫奈动态取色(支持深色模式;Android 13+ 支持主题图标)
 
 ## 用 GitHub Actions 构建
@@ -22,5 +22,5 @@
 把输出内容保存为仓库 Secret:KEYSTORE_BASE64 即可。
 
 ## WebDAV 地址示例
-- 坚果云:https://dav.jianguoyun.com/dav/日常记录/ (密码用"应用密码")
+- 坚果云:https://dav.jianguoyun.com/dav/RecordYou/ (密码用"应用密码")
 - 地址填文件夹路径,不存在时会尝试自动创建

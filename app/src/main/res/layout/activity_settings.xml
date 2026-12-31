@@ -43,7 +43,7 @@
                 android:id="@+id/etUrl"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="服务器地址(文件夹),如 https://dav.jianguoyun.com/dav/日常记录/"
+                android:hint="服务器地址(文件夹),如 https://dav.jianguoyun.com/dav/RecordYou/"
                 android:inputType="textUri"
                 android:textColor="@color/c_text"
                 android:textSize="16sp" />
@@ -65,6 +65,16 @@
                 android:layout_marginTop="8dp"
                 android:hint="密码 / 应用密码"
                 android:inputType="textPassword"
+                android:textColor="@color/c_text"
+                android:textSize="16sp" />
+
+            <EditText
+                android:id="@+id/etPrefix"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:hint="备份文件名前缀,如 Phone"
+                android:inputType="text"
                 android:textColor="@color/c_text"
                 android:textSize="16sp" />
 
@@ -93,7 +103,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:text="云端只保留一个文件 checkin_backup.json,每次备份直接覆盖。"
+                android:text="每次备份都会上传一个新文件,命名为 前缀_年_月_日_时分.json(如 Phone_2027_01_01_1540.json),旧备份不会被自动删除。同一分钟内的多次备份会覆盖同名文件。"
                 android:textColor="@color/c_dim"
                 android:textSize="13sp" />
 

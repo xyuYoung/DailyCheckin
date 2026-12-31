@@ -1,18 +1,26 @@
 package com.example.checkin
 
+import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import android.util.Base64
 import java.net.HttpURLConnection
 import java.net.ProtocolException
 import java.net.URL
+import java.net.URLDecoder
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import java.util.concurrent.Executors
 
-/** 极简 WebDAV:云端只保存一个文件 checkin_backup.json,每次备份直接覆盖。 */
+/**
+ * 极简 WebDAV。每次备份上传一个完整的新文件:前缀_yyyy_MM_dd_HHmm.json,
+ * 旧备份不会被自动删除。
+ */
 object WebDav {
-    private const val FILE = "checkin_backup.json"
     private val executor = Executors.newSingleThreadExecutor()
     private val main = Handler(Looper.getMainLooper())
+    private val nameRegex = Regex("^.+_\\d{4}_\\d{2}_\\d{2}_\\d{4}\\.json$")
 
     fun configured(): Boolean = Store.url.isNotBlank()
 
@@ -21,12 +29,18 @@ object WebDav {
         return if (u.endsWith("/")) u else "$u/"
     }
 
+    private fun fileName(): String {
+        val p = Store.prefix.replace(Regex("[\\\\/:*?\"<>|\\s]"), "").ifEmpty { "Backup" }
+        val t = SimpleDateFormat("yyyy_MM_dd_HHmm", Locale.US).format(Date())
+        return "${p}_$t.json"
+    }
+
     private fun open(url: String, method: String): HttpURLConnection {
         val c = URL(url).openConnection() as HttpURLConnection
         try {
             c.requestMethod = method
         } catch (e: ProtocolException) {
-            // MKCOL 等扩展方法:通过反射设置
+            // MKCOL / PROPFIND 等扩展方法:通过反射设置
             val f = HttpURLConnection::class.java.getDeclaredField("method")
             f.isAccessible = true
             f.set(c, method)
@@ -42,7 +56,7 @@ object WebDav {
 
     private fun errOf(code: Int): String = when (code) {
         401, 403 -> "账号或密码错误($code)"
-        404 -> "云端暂无备份或路径不存在(404)"
+        404 -> "路径或文件不存在(404)"
         else -> "HTTP $code"
     }
 
@@ -56,7 +70,7 @@ object WebDav {
             } catch (_: Exception) {
             }
             val bytes = json.toByteArray(Charsets.UTF_8)
-            val c = open(base() + FILE, "PUT")
+            val c = open(base() + Uri.encode(fileName()), "PUT")
             c.doOutput = true
             c.setFixedLengthStreamingMode(bytes.size)
             c.setRequestProperty("Content-Type", "application/json; charset=utf-8")
@@ -69,9 +83,34 @@ object WebDav {
         }
     }
 
-    private fun getSync(): Pair<String?, String?> {
+    private fun listSync(): Pair<List<String>?, String?> {
         return try {
-            val c = open(base() + FILE, "GET")
+            val c = open(base(), "PROPFIND")
+            c.setRequestProperty("Depth", "1")
+            val code = c.responseCode
+            if (code !in 200..299) {
+                c.disconnect()
+                return Pair(null, errOf(code))
+            }
+            val xml = c.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
+            c.disconnect()
+            val names = Regex("<(?:\\w+:)?href>([^<]*)</(?:\\w+:)?href>", RegexOption.IGNORE_CASE)
+                .findAll(xml)
+                .map { it.groupValues[1].trim().trimEnd('/') }
+                .map { URLDecoder.decode(it.replace("+", "%2B"), "UTF-8").substringAfterLast('/') }
+                .filter { nameRegex.matches(it) }
+                .distinct()
+                .sortedByDescending { it.removeSuffix(".json").takeLast(15) }   // 时间新的在前
+                .toList()
+            Pair(names, null)
+        } catch (e: Exception) {
+            Pair(null, e.message ?: e.javaClass.simpleName)
+        }
+    }
+
+    private fun getSync(name: String): Pair<String?, String?> {
+        return try {
+            val c = open(base() + Uri.encode(name), "GET")
             val code = c.responseCode
             if (code in 200..299) {
                 val t = c.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
@@ -86,7 +125,7 @@ object WebDav {
         }
     }
 
-    /** 上传(覆盖)备份。cb 在主线程回调,null 表示成功。 */
+    /** 上传一份完整的新备份。cb 在主线程回调,null 表示成功。 */
     fun upload(cb: (String?) -> Unit) {
         val json = Store.exportJson()   // 在调用线程取快照,单线程队列保证先后顺序
         executor.execute {
@@ -95,10 +134,18 @@ object WebDav {
         }
     }
 
-    /** 下载备份。cb 在主线程回调 (内容, 错误)。 */
-    fun download(cb: (String?, String?) -> Unit) {
+    /** 列出云端备份文件(新的在前)。 */
+    fun list(cb: (List<String>?, String?) -> Unit) {
         executor.execute {
-            val r = getSync()
+            val r = listSync()
+            main.post { cb(r.first, r.second) }
+        }
+    }
+
+    /** 下载指定备份。cb 在主线程回调 (内容, 错误)。 */
+    fun download(name: String, cb: (String?, String?) -> Unit) {
+        executor.execute {
+            val r = getSync(name)
             main.post { cb(r.first, r.second) }
         }
     }

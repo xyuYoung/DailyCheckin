@@ -41,9 +41,9 @@ object Store {
         records.filter { it.key.startsWith(prefix) }.values.sum()
 
     fun exportJson(): String {
-        val r = JSONObject()
-        for ((k, v) in records) r.put(k, v)
-        return JSONObject().put("app", "daily-checkin").put("version", 1).put("records", r).toString()
+        val r = JSONObject()   // org.json 保持插入顺序,这里按日期升序写入
+        for ((k, v) in records.toSortedMap()) r.put(k, v)
+        return JSONObject().put("app", "RecordYou").put("version", 1).put("records", r).toString(2)
     }
 
     fun importJson(s: String): Boolean {
@@ -73,6 +73,9 @@ object Store {
     var pass: String
         get() = sp.getString("pass", "") ?: ""
         set(v) = sp.edit().putString("pass", v).apply()
+    var prefix: String
+        get() = sp.getString("prefix", "") ?: ""
+        set(v) = sp.edit().putString("prefix", v).apply()
     var autoBackup: Boolean
         get() = sp.getBoolean("auto", false)
         set(v) = sp.edit().putBoolean("auto", v).apply()

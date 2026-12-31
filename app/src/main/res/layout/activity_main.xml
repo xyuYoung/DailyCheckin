@@ -15,7 +15,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
             android:gravity="center"
-            android:text="日常记录"
+            android:text="RecordYou"
             android:textColor="@color/c_text"
             android:textSize="30sp" />
 
