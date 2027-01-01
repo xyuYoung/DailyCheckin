@@ -39,7 +39,7 @@ class SettingsActivity : Activity() {
             saveFields()
             if (!WebDav.configured()) { toast("请先填写服务器地址"); return@setOnClickListener }
             toast("备份中…")
-            WebDav.upload { err -> toast(if (err == null) "已同步WebDav" else "备份失败:$err") }
+            WebDav.upload { err -> toast(if (err == null) "备份成功" else "备份失败:$err") }
         }
 
         findViewById<Button>(R.id.btnRestore).setOnClickListener {

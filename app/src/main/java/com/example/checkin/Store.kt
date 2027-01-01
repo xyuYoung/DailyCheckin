@@ -41,8 +41,8 @@ object Store {
         records.filter { it.key.startsWith(prefix) }.values.sum()
 
     fun exportJson(): String {
-        val r = JSONObject()   // org.json 保持插入顺序,这里按日期升序写入
-        for ((k, v) in records.toSortedMap()) r.put(k, v)
+        val r = JSONObject()   // org.json 保持插入顺序,这里按日期降序(新的在前)写入
+        for ((k, v) in records.toSortedMap(reverseOrder())) r.put(k, v)
         return JSONObject().put("app", "RecordYou").put("version", 1).put("records", r).toString(2)
     }
 

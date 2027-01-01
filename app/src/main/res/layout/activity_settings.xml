@@ -103,7 +103,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:text="每次备份都会上传一个新文件,命名为 前缀_年_月_日_时分.json(如 Phone_2027_01_01_1540.json),旧备份不会被自动删除。同一分钟内的多次备份会覆盖同名文件。"
+                android:text="每次备份都会上传一个新文件,命名为 前缀_年_月_日_时分秒.json(如 Phone_2027_01_01_154031.json),旧备份不会被自动删除。"
                 android:textColor="@color/c_dim"
                 android:textSize="13sp" />
 

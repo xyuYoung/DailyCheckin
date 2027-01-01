@@ -149,7 +149,7 @@ class MainActivity : Activity() {
             WebDav.upload { err ->
                 Toast.makeText(
                     this,
-                    if (err == null) "已同步WebDav" else "自动备份失败:$err",
+                    if (err == null) "备份成功" else "自动备份失败:$err",
                     Toast.LENGTH_SHORT
                 ).show()
             }

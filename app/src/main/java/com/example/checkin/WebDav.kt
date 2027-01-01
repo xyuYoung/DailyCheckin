@@ -14,13 +14,13 @@ import java.util.Locale
 import java.util.concurrent.Executors
 
 /**
- * 极简 WebDAV。每次备份上传一个完整的新文件:前缀_yyyy_MM_dd_HHmm.json,
+ * 极简 WebDAV。每次备份上传一个完整的新文件:前缀_yyyy_MM_dd_HHmmss.json,
  * 旧备份不会被自动删除。
  */
 object WebDav {
     private val executor = Executors.newSingleThreadExecutor()
     private val main = Handler(Looper.getMainLooper())
-    private val nameRegex = Regex("^.+_\\d{4}_\\d{2}_\\d{2}_\\d{4}\\.json$")
+    private val nameRegex = Regex("^.+_(\\d{4})_(\\d{2})_(\\d{2})_(\\d{4}|\\d{6})\\.json$")
 
     fun configured(): Boolean = Store.url.isNotBlank()
 
@@ -31,7 +31,7 @@ object WebDav {
 
     private fun fileName(): String {
         val p = Store.prefix.replace(Regex("[\\\\/:*?\"<>|\\s]"), "").ifEmpty { "Backup" }
-        val t = SimpleDateFormat("yyyy_MM_dd_HHmm", Locale.US).format(Date())
+        val t = SimpleDateFormat("yyyy_MM_dd_HHmmss", Locale.US).format(Date())
         return "${p}_$t.json"
     }
 
@@ -100,7 +100,10 @@ object WebDav {
                 .map { URLDecoder.decode(it.replace("+", "%2B"), "UTF-8").substringAfterLast('/') }
                 .filter { nameRegex.matches(it) }
                 .distinct()
-                .sortedByDescending { it.removeSuffix(".json").takeLast(15) }   // 时间新的在前
+                .sortedByDescending { n ->   // 时间新的在前(兼容旧的 HHmm 文件名)
+                    val g = nameRegex.find(n)!!.groupValues
+                    g[1] + g[2] + g[3] + g[4].padEnd(6, '0')
+                }
                 .toList()
             Pair(names, null)
         } catch (e: Exception) {
